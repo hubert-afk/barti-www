@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motorsport Art | Premium Gallery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="loader">
+        <div class="loader-line"></div>
+    </div>
+
+    <!-- Background Media with Parallax -->
+    <div class="hero-background-wrapper" id="parallax-bg">
+        <div class="gallery-container" id="hero-gallery">
+            <video class="gallery-media active" autoplay loop muted playsinline>
+                <source src="assets/video1.mp4" type="video/mp4">
+            </video>
+        </div>
+        <div class="gradient-overlay"></div>
+        <div class="noise-overlay"></div>
+    </div>
+
+    <header class="top-nav" aria-label="Main Navigation">
+        <a href="/" class="logo anim-element" aria-label="Home">
+            <img src="assets/logo/logo_bartiste.png" alt="Bartiste Logo" class="brand-logo">
+        </a>
+        
+        <nav class="nav-links anim-element">
+            <a href="#portfolio" class="nav-link">Portfolio</a>
+            <a href="#exhibitions" class="nav-link">Exhibitions</a>
+            <a href="#about" class="nav-link">The Artist</a>
+        </nav>
+
+        <div class="nav-contact anim-element">
+            <a href="#contact" class="magnetic-btn outline-btn" data-strength="20" data-strength-text="10">
+                <span class="btn-text">Contact</span>
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="hero-content">
+                <p class="subheadline anim-element"><span>01 &mdash; BARTOSZ "BARTISTE" PIERSIAK</span></p>
+                <h1 class="main-headline anim-element" id="hero-title">
+                    <span class="line"><span class="word">MOTOGP.</span></span>
+                    <span class="line"><span class="word">F1. SBK.</span></span>
+                    <span class="line"><span class="word accent">MOTOART.</span></span>
+                </h1>
+                
+                <p class="description anim-element">
+                    Ekskluzywne motocyklowe rysunki, grafiki i obrazy. Prawdziwa sztuka tworzona dla fanów wyścigów, pełna surowej energii, detali i prawdziwej pasji.
+                </p>
+
+                <div class="cta-group anim-element">
+                    <a href="#gallery" class="magnetic-btn primary-btn" data-strength="30" data-strength-text="15">
+                        <span class="btn-text">View Gallery</span>
+                        <span class="glow"></span>
+                    </a>
+                    <a href="#commissions" class="magnetic-btn glass-btn" data-strength="20" data-strength-text="10">
+                        <span class="btn-text">Request Commission</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="scroll-indicator anim-element">
+                <span class="scroll-text">SCROLL</span>
+                <div class="scroll-line">
+                    <div class="scroll-dot"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- New Gallery Section -->
+        <section class="portfolio-section" id="portfolio">
+            <div class="portfolio-content">
+                <div class="portfolio-info reveal-on-scroll">
+                    <div class="portfolio-header">
+                        <h2 class="section-title dark-text">WYBRANE PRACE</h2>
+                        <p class="section-desc dark-text-muted">Kolekcja unikalnych dzieł inspirowanych najszybszymi maszynami świata. Precyzja i dynamika w każdym formacie.</p>
+                    </div>
+                    
+                    <div class="portfolio-text-slider" id="portfolio-text-container">
+                        <!-- Elements injected dynamically via script.js from portfolio-data.js -->
+                    </div>
+                    
+                    <div class="slider-controls-alt">
+                        <div class="slider-indicators dark-indicators">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="portfolio-slider-wrapper reveal-on-scroll">
+                    <button class="slider-btn dark-btn prev-btn portfolio-prev-nav" aria-label="Poprzedni">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                    </button>
+                    <button class="slider-btn dark-btn next-btn portfolio-next-nav" aria-label="Następny">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                    </button>
+                    <div class="portfolio-slider" id="portfolio-images-container">
+                        <!-- Images injected dynamically via script.js from portfolio-data.js -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="portfolio-data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

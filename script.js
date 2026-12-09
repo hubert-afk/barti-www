@@ -1,215 +1,369 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Initial Page Load Animation
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const loader = document.querySelector('.loader');
-    
-    // Simulate loading time for pure aesthetics (gives the "$10k" anticipation)
-    setTimeout(() => {
-        loader.classList.add('loaded');
-        
-        // Trigger staggered reveals
+    const heroVideo = document.querySelector('#hero-gallery video');
+
+    function respectMotionPreference() {
+        heroVideo.autoplay = !reducedMotion.matches;
+        if (reducedMotion.matches) {
+            heroVideo.pause();
+            loader.classList.add('loaded');
+            document.body.classList.add('anim-entered');
+        } else {
+            heroVideo.play().catch(() => {});
+        }
+    }
+
+    respectMotionPreference();
+    reducedMotion.addEventListener('change', respectMotionPreference);
+
+    if (!reducedMotion.matches) {
         setTimeout(() => {
+            loader.classList.add('loaded');
             document.body.classList.add('anim-entered');
         }, 500);
-    }, 1200);
+    }
 
-    // 2. Magnetic Buttons (High-End Micro-Interactions)
-    const magneticButtons = document.querySelectorAll('.magnetic-btn');
+    document.querySelectorAll('.magnetic-btn[data-strength]').forEach(button => {
+        const label = button.querySelector('.btn-text');
+        const strength = Number(button.dataset.strength);
+        const textStrength = Number(button.dataset.strengthText);
 
-    magneticButtons.forEach(btn => {
-        const btnText = btn.querySelector('.btn-text');
-        const strength = btn.dataset.strength || 20;
-        const textStrength = btn.dataset.strengthText || 10;
+        button.addEventListener('mousemove', event => {
+            if (reducedMotion.matches) return;
+            const rect = button.getBoundingClientRect();
+            const x = event.clientX - rect.left - rect.width / 2;
+            const y = event.clientY - rect.top - rect.height / 2;
 
-        btn.addEventListener('mousemove', (e) => {
-            const rect = btn.getBoundingClientRect();
-            // Calculate mouse position relative to button center
-            const x = e.clientX - rect.left - rect.width / 2;
-            const y = e.clientY - rect.top - rect.height / 2;
-
-            // Apply magnetic transform
-            btn.style.transform = `translate(${x / strength}px, ${y / strength}px)`;
-            if (btnText) {
-                btnText.style.transform = `translate(${x / textStrength}px, ${y / textStrength}px)`;
-            }
+            button.style.transform = `translate(${x / strength}px, ${y / strength}px)`;
+            label.style.transform = `translate(${x / textStrength}px, ${y / textStrength}px)`;
         });
 
-        // Reset positions on mouse leave with a spring-like ease
-        btn.addEventListener('mouseleave', () => {
-            btn.style.transform = `translate(0px, 0px)`;
-            btn.style.transition = `transform 0.5s cubic-bezier(0.19, 1, 0.22, 1)`;
-            
-            if (btnText) {
-                btnText.style.transform = `translate(0px, 0px)`;
-                btnText.style.transition = `transform 0.5s cubic-bezier(0.19, 1, 0.22, 1)`;
-            }
-            
-            // Remove transition after it's done to restore strict hover physics
-            setTimeout(() => {
-                btn.style.transition = ``;
-                if (btnText) btnText.style.transition = ``;
-            }, 500);
+        button.addEventListener('mouseleave', () => {
+            button.style.transform = '';
+            label.style.transform = '';
         });
     });
 
-    // 3. Smooth Parallax on Scroll & Nav Visibility
     const parallaxBg = document.getElementById('parallax-bg');
     const topNav = document.querySelector('.top-nav');
-    let ticking = false;
+    let scrollFramePending = false;
+
+    function updateOnScroll() {
+        const offset = window.scrollY;
+        topNav.classList.toggle('scrolled', offset > 50);
+        parallaxBg.style.transform = reducedMotion.matches ? '' : `translateY(${offset * 0.4}px)`;
+        scrollFramePending = false;
+    }
 
     window.addEventListener('scroll', () => {
-        if (!ticking) {
-            window.requestAnimationFrame(() => {
-                const scrolled = window.pageYOffset;
-                
-                // Toggle nav background
-                if (topNav) {
-                    if (scrolled > 50) {
-                        topNav.classList.add('scrolled');
-                    } else {
-                        topNav.classList.remove('scrolled');
+        if (scrollFramePending) return;
+        scrollFramePending = true;
+        window.requestAnimationFrame(updateOnScroll);
+    }, { passive: true });
+    reducedMotion.addEventListener('change', updateOnScroll);
+    updateOnScroll();
+
+    const artworks = window.portfolioData ?? [];
+    const reel = document.getElementById('artwork-reel');
+
+    if (artworks.length > 0) {
+        const belt = reel.firstElementChild;
+        const [track, repeat] = belt.children;
+        const stage = document.querySelector('.portfolio-stage');
+        let artworkImage = document.getElementById('portfolio-image');
+        const captionContent = document.querySelector('.portfolio-caption-content');
+        const artworkTitle = document.getElementById('artwork-title');
+        const artworkMeta = document.getElementById('artwork-meta');
+        const artworkFormat = document.getElementById('artwork-format');
+        const artworkCount = document.getElementById('artwork-count');
+        const prototype = document.getElementById('reel-card-template').content.firstElementChild;
+        const transitionEasing = getComputedStyle(stage).getPropertyValue('--ease-in-out').trim();
+        let selectedIndex = 0;
+        let displayedIndex = 0;
+        let previewRequest = 0;
+        const cards = artworks.map((artwork, index) => {
+            const card = prototype.cloneNode(true);
+            const button = card.querySelector('button');
+            const image = card.querySelector('img');
+            const [previewWidth, previewHeight] = artwork.previewSize ?? [1, 1];
+            card.style.setProperty('--reel-aspect', previewWidth / previewHeight);
+            image.src = `assets/portfolio/previews/${artwork.slug}.webp`;
+            button.setAttribute('aria-label', `Show artwork ${index + 1}, ${[artwork.title, artwork.meta, artwork.format].filter(Boolean).join(', ')}`);
+            button.addEventListener('click', () => selectFromReel(index));
+            return card;
+        });
+        track.replaceChildren(...cards);
+        reel.hidden = false;
+
+        function updateCaption(index) {
+            const artwork = artworks[index];
+            cards[displayedIndex].firstElementChild.removeAttribute('aria-current');
+            displayedIndex = index;
+            artworkTitle.textContent = artwork.title;
+            artworkMeta.textContent = artwork.meta ?? '';
+            artworkMeta.hidden = !artwork.meta;
+            artworkFormat.textContent = artwork.format ?? '';
+            artworkFormat.hidden = !artwork.format;
+            artworkCount.textContent = `${String(index + 1).padStart(2, '0')} / ${artworks.length}`;
+            cards[index].firstElementChild.setAttribute('aria-current', 'true');
+        }
+
+        function freezeCurrentFrame(element, snapshot = element) {
+            const animations = element.getAnimations();
+            if (animations.length === 0) return;
+
+            const style = getComputedStyle(element);
+            snapshot.style.opacity = style.opacity;
+            snapshot.style.transform = style.transform;
+            animations.forEach(animation => animation.cancel());
+        }
+
+        function animateSwap(layer, incoming, distance, { enter, exit, delay = 0, opacity = 0 }) {
+            layer.classList.add('artwork-outgoing');
+            layer.setAttribute('aria-hidden', 'true');
+            incoming.after(layer);
+
+            const leaving = layer.animate([
+                { opacity: 1, transform: 'translateX(0)' },
+                { opacity: 0, transform: `translateX(${-distance * 0.7}px)` }
+            ], { duration: exit, easing: transitionEasing, fill: 'forwards' });
+            incoming.animate([
+                { opacity, transform: `translateX(${distance}px)` },
+                { opacity: 1, transform: 'translateX(0)' }
+            ], { duration: enter, delay, easing: transitionEasing, fill: 'backwards' });
+            leaving.addEventListener('finish', () => layer.remove(), { once: true });
+        }
+
+        async function showArtwork(index, direction, stageReady) {
+            selectedIndex = (index + artworks.length) % artworks.length;
+            const nextIndex = selectedIndex;
+            const request = ++previewRequest;
+            if (nextIndex === displayedIndex) return;
+
+            const artwork = artworks[nextIndex];
+            const incoming = new Image();
+            incoming.alt = artwork.alt;
+            incoming.src = `assets/portfolio/${artwork.slug}.webp`;
+            try {
+                await Promise.all([incoming.decode(), stageReady]);
+            } catch {
+                if (request === previewRequest) selectedIndex = displayedIndex;
+                return;
+            }
+            if (request !== previewRequest) return;
+
+            const outgoing = artworkImage;
+            const animate = outgoing.naturalWidth > 0 && typeof outgoing.animate === 'function';
+            const oldCaption = animate ? captionContent.cloneNode(true) : null;
+            if (animate) {
+                freezeCurrentFrame(outgoing);
+                freezeCurrentFrame(captionContent, oldCaption);
+            }
+            incoming.id = outgoing.id;
+            outgoing.removeAttribute('id');
+            outgoing.replaceWith(incoming);
+            artworkImage = incoming;
+            updateCaption(nextIndex);
+
+            if (animate) {
+                const oldPhoto = document.createElement('div');
+                oldPhoto.append(outgoing);
+                oldCaption.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+                if (reducedMotion.matches) {
+                    animateSwap(oldPhoto, incoming, 0, { enter: 320, exit: 320, opacity: 0.45 });
+                    animateSwap(oldCaption, captionContent, 0, { enter: 260, exit: 260 });
+                } else {
+                    const photoDistance = Math.min(stage.clientWidth * 0.25, 184) * direction;
+                    animateSwap(oldPhoto, incoming, photoDistance, { enter: 410, exit: 220, delay: 80, opacity: 0.68 });
+                    animateSwap(oldCaption, captionContent, 32 * direction, { enter: 245, exit: 185, delay: 165 });
+                }
+            }
+        }
+
+        function waitForStage() {
+            if (reducedMotion.matches || !('IntersectionObserver' in window)) return;
+
+            return new Promise(resolve => {
+                const observer = new IntersectionObserver(([entry]) => {
+                    if (entry.intersectionRatio >= 0.55) finish();
+                }, { threshold: 0.55, rootMargin: `-${topNav.offsetHeight}px 0px 0px 0px` });
+                const timer = setTimeout(finish, 650);
+
+                function finish() {
+                    clearTimeout(timer);
+                    observer.disconnect();
+                    resolve();
+                }
+
+                observer.observe(stage);
+            });
+        }
+
+        function selectFromReel(index) {
+            const stepsForward = (index - selectedIndex + artworks.length) % artworks.length;
+            const stageTop = stage.getBoundingClientRect().top;
+            let stageReady;
+            if (stageTop < topNav.offsetHeight || stageTop > window.innerHeight * 0.4) {
+                stageReady = waitForStage();
+                stage.focus({ preventScroll: true });
+                stage.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+            }
+            showArtwork(index, stepsForward <= artworks.length / 2 ? 1 : -1, stageReady);
+        }
+
+        artworkImage.src = `assets/portfolio/${artworks[0].slug}.webp`;
+        artworkImage.alt = artworks[0].alt;
+        updateCaption(0);
+
+        if (cards.length > 1) {
+            document.querySelector('.portfolio-controls').hidden = false;
+            document.getElementById('artwork-previous').addEventListener('click', () => showArtwork(selectedIndex - 1, -1));
+            document.getElementById('artwork-next').addEventListener('click', () => showArtwork(selectedIndex + 1, 1));
+
+            reducedMotion.addEventListener('change', () => {
+                if (!reducedMotion.matches || typeof artworkImage.getAnimations !== 'function') return;
+                artworkImage.getAnimations().forEach(animation => animation.cancel());
+                captionContent.getAnimations().forEach(animation => animation.cancel());
+                stage.querySelectorAll('.artwork-outgoing').forEach(layer => layer.remove());
+                captionContent.parentElement.querySelectorAll('.artwork-outgoing').forEach(layer => layer.remove());
+            });
+
+            const duplicates = cards.map((card, index) => {
+                const duplicate = card.cloneNode(true);
+                const image = duplicate.querySelector('img');
+                const tile = document.createElement('span');
+                tile.className = 'reel-work';
+                tile.append(image);
+                duplicate.replaceChildren(tile);
+                duplicate.addEventListener('click', () => selectFromReel(index));
+                return duplicate;
+            });
+            repeat.replaceChildren(...duplicates);
+
+            const pixelsPerSecond = 26;
+            let reelAnimation;
+            let animatedWidth = 0;
+            let drag;
+            let suppressClick = false;
+
+            function finishDrag() {
+                if (drag?.active) {
+                    reel.classList.remove('is-dragging');
+                    reelAnimation?.play();
+                }
+                drag = undefined;
+            }
+
+            reel.addEventListener('pointerdown', event => {
+                if (!event.isPrimary || event.button !== 0) return;
+                suppressClick = false;
+                if (!reelAnimation && event.pointerType === 'touch') return;
+                drag = { id: event.pointerId, x: event.clientX, y: event.clientY, active: false };
+            });
+
+            window.addEventListener('pointermove', event => {
+                if (drag?.id !== event.pointerId) return;
+                const deltaX = event.clientX - drag.x;
+                const deltaY = event.clientY - drag.y;
+
+                if (!drag.active) {
+                    if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < 6) return;
+                    if (Math.abs(deltaY) >= Math.abs(deltaX)) {
+                        finishDrag();
+                        return;
                     }
+
+                    reel.setPointerCapture(event.pointerId);
+                    reelAnimation?.pause();
+                    drag.origin = reelAnimation ? Number(reelAnimation.currentTime ?? 0) : reel.scrollLeft;
+                    drag.active = true;
+                    suppressClick = true;
+                    reel.classList.add('is-dragging');
                 }
-                
-                // Move the background down slightly as user scrolls
-                if (parallaxBg) {
-                    parallaxBg.style.transform = `translateY(${scrolled * 0.4}px)`;
+
+                if (reelAnimation) {
+                    const duration = animatedWidth / pixelsPerSecond * 1000;
+                    const time = drag.origin - deltaX / pixelsPerSecond * 1000;
+                    reelAnimation.currentTime = ((time % duration) + duration) % duration;
+                } else {
+                    reel.scrollLeft = drag.origin - deltaX;
                 }
-                ticking = false;
             });
-            ticking = true;
-        }
-    });
 
-    // 4. Premium Gallery Rotation & Navigation
-    const galleryMedias = document.querySelectorAll('.gallery-media');
-    const galleryDots = document.querySelectorAll('.gallery-dot');
-    let currentMediaIndex = 0;
-    let rotationInterval;
-
-    function switchMedia(index) {
-        if (galleryMedias.length === 0) return;
-        
-        galleryMedias[currentMediaIndex].classList.remove('active');
-        if (galleryDots.length > 0) galleryDots[currentMediaIndex].classList.remove('active');
-        
-        currentMediaIndex = index;
-        
-        galleryMedias[currentMediaIndex].classList.add('active');
-        if (galleryDots.length > 0) galleryDots[currentMediaIndex].classList.add('active');
-    }
-
-    function startRotation() {
-        if (galleryMedias.length > 0) {
-            rotationInterval = setInterval(() => {
-                let nextIndex = (currentMediaIndex + 1) % galleryMedias.length;
-                switchMedia(nextIndex);
-            }, 6000); // Crossfade every 6 seconds
-        }
-    }
-
-    if (galleryDots.length > 0) {
-        galleryDots.forEach((dot, idx) => {
-            dot.addEventListener('click', () => {
-                clearInterval(rotationInterval); // Stop auto-rotate on manual click
-                switchMedia(idx);
-                startRotation(); // Restart with new base time
-            });
-        });
-    }
-
-    startRotation();
-
-    // 5. Scroll Reveal functionality
-    const revealElements = document.querySelectorAll('.reveal-on-scroll');
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('revealed');
-                observer.unobserve(entry.target);
+            function endPointer(event) {
+                if (drag?.id === event.pointerId) finishDrag();
             }
-        });
-    }, {
-        root: null,
-        threshold: 0.2,
-        rootMargin: "0px 0px -50px 0px"
-    });
 
-    revealElements.forEach(el => revealObserver.observe(el));
+            window.addEventListener('pointerup', endPointer);
+            window.addEventListener('pointercancel', endPointer);
+            window.addEventListener('blur', finishDrag);
+            reel.addEventListener('click', event => {
+                if (!suppressClick || event.detail === 0) return;
+                event.preventDefault();
+                event.stopPropagation();
+            }, true);
 
-    // 6. Portfolio Data Loading & Slider Logic
-    const pTextContainer = document.getElementById('portfolio-text-container');
-    const pImagesContainer = document.getElementById('portfolio-images-container');
-    const pIndicatorsContainer = document.querySelector('.slider-indicators');
+            function syncMotion() {
+                const trackWidth = track.getBoundingClientRect().width;
+                const shouldMove = !reducedMotion.matches && trackWidth > reel.clientWidth && typeof belt.animate === 'function';
+                if (shouldMove && reelAnimation && animatedWidth === trackWidth) return;
+                finishDrag();
+                reel.classList.toggle('is-moving', shouldMove);
+                reel.tabIndex = shouldMove ? -1 : 0;
+                cards.forEach(card => {
+                    card.firstElementChild.tabIndex = shouldMove ? -1 : 0;
+                });
 
-    if (pTextContainer && pImagesContainer && window.portfolioData) {
-        window.portfolioData.forEach((item, idx) => {
-            // Create text slide
-            const textSlide = document.createElement('div');
-            textSlide.className = `portfolio-text-slide ${idx === 0 ? 'active' : ''}`;
-            textSlide.innerHTML = `
-                <h3 class="slide-title">${item.title}</h3>
-                <p class="slide-meta">${item.meta}</p>
-            `;
-            pTextContainer.appendChild(textSlide);
+                if (!shouldMove) {
+                    reelAnimation?.cancel();
+                    reelAnimation = undefined;
+                    animatedWidth = 0;
+                    return;
+                }
+                const progress = reelAnimation?.effect.getComputedTiming().progress ?? 0;
+                reelAnimation?.cancel();
 
-            // Create image slide
-            const imgSlide = document.createElement('div');
-            imgSlide.className = `portfolio-slide ${idx === 0 ? 'active' : ''}`;
-            imgSlide.innerHTML = `<img src="${item.image}" alt="${item.title}" loading="lazy">`;
-            pImagesContainer.appendChild(imgSlide);
-        });
-    }
-
-    const pSlides = document.querySelectorAll('.portfolio-slide');
-    const pTextSlides = document.querySelectorAll('.portfolio-text-slide');
-    const pPrevBtn = document.querySelector('.prev-btn');
-    const pNextBtn = document.querySelector('.next-btn');
-    
-    if (pSlides.length > 0) {
-        let currentSlide = 0;
-        let pIndicators = [];
-
-        // Create Indicators
-        pSlides.forEach((_, idx) => {
-            const ind = document.createElement('span');
-            ind.classList.add('p-indicator');
-            if (idx === 0) ind.classList.add('active');
-            ind.addEventListener('click', () => switchPortfolioSlide(idx));
-            if (pIndicatorsContainer) {
-                pIndicatorsContainer.appendChild(ind);
+                // The second track aligns with the first at each iteration boundary.
+                const duration = trackWidth / pixelsPerSecond * 1000;
+                reelAnimation = belt.animate([
+                    { transform: 'translateX(0)' },
+                    { transform: `translateX(${-trackWidth}px)` }
+                ], { duration, iterations: Infinity, easing: 'linear' });
+                reelAnimation.currentTime = progress * duration;
+                animatedWidth = trackWidth;
             }
-            pIndicators.push(ind);
-        });
 
-        function switchPortfolioSlide(index) {
-            if (index === currentSlide) return;
-            
-            // Remove active classes
-            pSlides[currentSlide].classList.remove('active');
-            pIndicators[currentSlide].classList.remove('active');
-            if (pTextSlides.length > 0) pTextSlides[currentSlide].classList.remove('active');
-            
-            // Update index
-            currentSlide = index;
-            if (currentSlide >= pSlides.length) currentSlide = 0;
-            if (currentSlide < 0) currentSlide = pSlides.length - 1;
-            
-            // Add active classes
-            pSlides[currentSlide].classList.add('active');
-            pIndicators[currentSlide].classList.add('active');
-            if (pTextSlides.length > 0) pTextSlides[currentSlide].classList.add('active');
-        }
-
-        if (pPrevBtn) {
-            pPrevBtn.addEventListener('click', () => {
-                switchPortfolioSlide(currentSlide - 1);
-            });
-        }
-
-        if (pNextBtn) {
-            pNextBtn.addEventListener('click', () => {
-                switchPortfolioSlide(currentSlide + 1);
-            });
+            reducedMotion.addEventListener('change', syncMotion);
+            if ('ResizeObserver' in window) {
+                const observer = new ResizeObserver(syncMotion);
+                observer.observe(reel);
+            } else {
+                window.addEventListener('resize', syncMotion);
+            }
+            syncMotion();
         }
     }
+
+    const newsletterForm = document.getElementById('newsletter-form');
+    const newsletterStatus = document.getElementById('newsletter-status');
+    newsletterForm.addEventListener('submit', event => {
+        event.preventDefault();
+        newsletterStatus.textContent = 'Newsletter sign-ups aren’t open yet.';
+    });
+    newsletterForm.addEventListener('input', () => {
+        newsletterStatus.textContent = '';
+    });
+    newsletterForm.querySelector('button').disabled = false;
+
+    const contactForm = document.getElementById('contact-form');
+    const contactLink = document.querySelector('.contact-details a');
+    contactForm.addEventListener('submit', event => {
+        event.preventDefault();
+        const fields = new FormData(contactForm);
+        const message = String(fields.get('message')).replace(/\r?\n/g, '\r\n');
+        const body = `${message}\r\n\r\n${fields.get('name')}\r\nReply to: ${fields.get('email')}`;
+        window.location.href = `${contactLink.href}?subject=${encodeURIComponent('Bartiste artwork enquiry')}&body=${encodeURIComponent(body)}`;
+    });
+    contactForm.hidden = false;
 });

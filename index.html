@@ -9,6 +9,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <link rel="preload" href="assets/video1-poster.webp" as="image" fetchpriority="high">
+    <script defer src="portfolio-data.js"></script>
+    <script defer src="script.js"></script>
 </head>
 <body>
     <div class="loader" aria-hidden="true">
@@ -114,7 +117,7 @@
 
                 <div class="portfolio-stage" tabindex="-1" role="group" aria-label="Selected artwork">
                     <div class="portfolio-photo">
-                        <img id="portfolio-image" src="assets/portfolio/marc-marquez-oil.webp" alt="Marc Marquez" loading="lazy" decoding="async">
+                        <img id="portfolio-image" src="assets/portfolio/marc-marquez-oil.webp" alt="Marc Marquez" loading="lazy" decoding="async" fetchpriority="high">
                     </div>
                 </div>
 
@@ -205,7 +208,5 @@
         </div>
     </footer>
 
-    <script src="portfolio-data.js"></script>
-    <script src="script.js"></script>
 </body>
 </html>

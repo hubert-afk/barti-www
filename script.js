@@ -28,18 +28,28 @@ document.addEventListener('DOMContentLoaded', () => {
         const label = button.querySelector('.btn-text');
         const strength = Number(button.dataset.strength);
         const textStrength = Number(button.dataset.strengthText);
+        let moveFrame = 0;
+        let pointer;
 
         button.addEventListener('mousemove', event => {
             if (reducedMotion.matches) return;
-            const rect = button.getBoundingClientRect();
-            const x = event.clientX - rect.left - rect.width / 2;
-            const y = event.clientY - rect.top - rect.height / 2;
+            pointer = event;
+            if (moveFrame) return;
+            moveFrame = window.requestAnimationFrame(() => {
+                moveFrame = 0;
+                if (reducedMotion.matches) return;
+                const rect = button.getBoundingClientRect();
+                const x = pointer.clientX - rect.left - rect.width / 2;
+                const y = pointer.clientY - rect.top - rect.height / 2;
 
-            button.style.transform = `translate(${x / strength}px, ${y / strength}px)`;
-            label.style.transform = `translate(${x / textStrength}px, ${y / textStrength}px)`;
+                button.style.transform = `translate(${x / strength}px, ${y / strength}px)`;
+                label.style.transform = `translate(${x / textStrength}px, ${y / textStrength}px)`;
+            });
         });
 
         button.addEventListener('mouseleave', () => {
+            window.cancelAnimationFrame(moveFrame);
+            moveFrame = 0;
             button.style.transform = '';
             label.style.transform = '';
         });
@@ -53,19 +63,27 @@ document.addEventListener('DOMContentLoaded', () => {
     );
     const sections = [...document.querySelectorAll('main section[id]')]
         .filter(section => sectionLinks.has(section.id));
+    const canObserveLayout = 'ResizeObserver' in window;
     let activeSection = null;
     let scrollFramePending = false;
+    let layoutChanged = true;
+    let scrollRange;
+    let sectionTops;
 
     function updateOnScroll() {
         const offset = window.scrollY;
-        const scrollRange = document.documentElement.scrollHeight - window.innerHeight;
+        if (layoutChanged || !canObserveLayout) {
+            scrollRange = document.documentElement.scrollHeight - window.innerHeight;
+            sectionTops = sections.map(section => section.getBoundingClientRect().top + offset);
+            layoutChanged = false;
+        }
         const readingLine = topNav.getBoundingClientRect().bottom + 24;
         const atPageEnd = offset > 0 && offset >= scrollRange - 2;
         let currentSection = null;
         let nextSection = null;
 
-        for (const section of sections) {
-            if (section.getBoundingClientRect().top > readingLine) {
+        for (const [index, section] of sections.entries()) {
+            if (sectionTops[index] > offset + readingLine) {
                 nextSection = section;
                 break;
             }
@@ -100,10 +118,19 @@ document.addEventListener('DOMContentLoaded', () => {
         window.requestAnimationFrame(updateOnScroll);
     }
 
+    function invalidateLayout() {
+        layoutChanged = true;
+        scheduleScrollUpdate();
+    }
+
     window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
-    window.addEventListener('resize', scheduleScrollUpdate);
-    window.addEventListener('pageshow', scheduleScrollUpdate);
+    window.addEventListener('resize', invalidateLayout);
+    window.addEventListener('pageshow', invalidateLayout);
     reducedMotion.addEventListener('change', scheduleScrollUpdate);
+    if (canObserveLayout) {
+        const observer = new ResizeObserver(invalidateLayout);
+        [document.body, ...sections].forEach(element => observer.observe(element));
+    }
     updateOnScroll();
 
     const artworks = window.portfolioData ?? [];
@@ -121,6 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const artworkCount = document.getElementById('artwork-count');
         const prototype = document.getElementById('reel-card-template').content.firstElementChild;
         const transitionEasing = getComputedStyle(stage).getPropertyValue('--ease-in-out').trim();
+        const preparedArtworks = new Map();
         let selectedIndex = 0;
         let displayedIndex = 0;
         let previewRequest = 0;
@@ -177,16 +205,43 @@ document.addEventListener('DOMContentLoaded', () => {
             leaving.addEventListener('finish', () => layer.remove(), { once: true });
         }
 
+        function createArtworkImage(index, priority) {
+            const artwork = artworks[index];
+            const image = new Image();
+            image.alt = artwork.alt;
+            image.fetchPriority = priority;
+            image.src = `assets/portfolio/${artwork.slug}.webp`;
+            return image;
+        }
+
+        function prepareAdjacentArtworks() {
+            if (artworks.length < 2 || navigator.connection?.saveData) return;
+            const neighbors = new Set([
+                (displayedIndex + 1) % artworks.length,
+                (displayedIndex - 1 + artworks.length) % artworks.length
+            ]);
+            for (const index of preparedArtworks.keys()) {
+                if (!neighbors.has(index)) preparedArtworks.delete(index);
+            }
+            for (const index of neighbors) {
+                if (preparedArtworks.has(index)) continue;
+                const image = createArtworkImage(index, 'low');
+                preparedArtworks.set(index, image);
+                image.decode().catch(() => {
+                    if (preparedArtworks.get(index) === image) preparedArtworks.delete(index);
+                });
+            }
+        }
+
         async function showArtwork(index, direction, stageReady) {
             selectedIndex = (index + artworks.length) % artworks.length;
             const nextIndex = selectedIndex;
             const request = ++previewRequest;
             if (nextIndex === displayedIndex) return;
 
-            const artwork = artworks[nextIndex];
-            const incoming = new Image();
-            incoming.alt = artwork.alt;
-            incoming.src = `assets/portfolio/${artwork.slug}.webp`;
+            const incoming = preparedArtworks.get(nextIndex) ?? createArtworkImage(nextIndex, 'high');
+            preparedArtworks.delete(nextIndex);
+            incoming.fetchPriority = 'high';
             try {
                 await Promise.all([incoming.decode(), stageReady]);
             } catch {
@@ -221,6 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     animateSwap(oldCaption, captionContent, 32 * direction, { enter: 245, exit: 185, delay: 165 });
                 }
             }
+            prepareAdjacentArtworks();
         }
 
         function waitForStage() {
@@ -257,6 +313,15 @@ document.addEventListener('DOMContentLoaded', () => {
         artworkImage.src = `assets/portfolio/${artworks[0].slug}.webp`;
         artworkImage.alt = artworks[0].alt;
         updateCaption(0);
+
+        if ('IntersectionObserver' in window && artworks.length > 1) {
+            const observer = new IntersectionObserver(([entry]) => {
+                if (!entry.isIntersecting) return;
+                observer.disconnect();
+                prepareAdjacentArtworks();
+            }, { rootMargin: '360px 0px' });
+            observer.observe(stage);
+        }
 
         if (cards.length > 1) {
             document.querySelector('.portfolio-controls').hidden = false;

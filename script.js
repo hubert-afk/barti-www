@@ -47,21 +47,63 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const parallaxBg = document.getElementById('parallax-bg');
     const topNav = document.querySelector('.top-nav');
+    const scrollIndicator = document.getElementById('scroll-indicator');
+    const sectionLinks = new Map(
+        [...topNav.querySelectorAll('a[href^="#"]')].map(link => [link.hash.slice(1), link])
+    );
+    const sections = [...document.querySelectorAll('main section[id]')]
+        .filter(section => sectionLinks.has(section.id));
+    let activeSection = null;
     let scrollFramePending = false;
 
     function updateOnScroll() {
         const offset = window.scrollY;
+        const scrollRange = document.documentElement.scrollHeight - window.innerHeight;
+        const readingLine = topNav.getBoundingClientRect().bottom + 24;
+        const atPageEnd = offset > 0 && offset >= scrollRange - 2;
+        let currentSection = null;
+        let nextSection = null;
+
+        for (const section of sections) {
+            if (section.getBoundingClientRect().top > readingLine) {
+                nextSection = section;
+                break;
+            }
+            currentSection = section.id;
+        }
+
+        if (atPageEnd) currentSection = sections.at(-1)?.id ?? null;
+
+        if (currentSection !== activeSection) {
+            sectionLinks.get(activeSection)?.removeAttribute('aria-current');
+            sectionLinks.get(currentSection)?.setAttribute('aria-current', 'location');
+            activeSection = currentSection;
+        }
+
+        const progress = atPageEnd ? 1 : Math.max(0, Math.min(1, offset / Math.max(1, scrollRange)));
+        const nextTarget = atPageEnd ? 'top' : nextSection?.id ?? 'footer';
+        if (scrollIndicator.hash !== `#${nextTarget}`) {
+            const nextLabel = sectionLinks.get(nextTarget)?.textContent.trim() ?? 'footer';
+            scrollIndicator.setAttribute('href', `#${nextTarget}`);
+            scrollIndicator.setAttribute('aria-label', atPageEnd ? 'Top of page' : `Scroll to ${nextLabel}`);
+        }
+        scrollIndicator.style.setProperty('--scroll-progress', progress);
+
         topNav.classList.toggle('scrolled', offset > 50);
         parallaxBg.style.transform = reducedMotion.matches ? '' : `translateY(${offset * 0.4}px)`;
         scrollFramePending = false;
     }
 
-    window.addEventListener('scroll', () => {
+    function scheduleScrollUpdate() {
         if (scrollFramePending) return;
         scrollFramePending = true;
         window.requestAnimationFrame(updateOnScroll);
-    }, { passive: true });
-    reducedMotion.addEventListener('change', updateOnScroll);
+    }
+
+    window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
+    window.addEventListener('resize', scheduleScrollUpdate);
+    window.addEventListener('pageshow', scheduleScrollUpdate);
+    reducedMotion.addEventListener('change', scheduleScrollUpdate);
     updateOnScroll();
 
     const artworks = window.portfolioData ?? [];
@@ -349,7 +391,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const newsletterStatus = document.getElementById('newsletter-status');
     newsletterForm.addEventListener('submit', event => {
         event.preventDefault();
-        newsletterStatus.textContent = 'Newsletter sign-ups aren’t open yet.';
+        newsletterStatus.textContent = 'Newsletter sign-ups are currently closed.';
     });
     newsletterForm.addEventListener('input', () => {
         newsletterStatus.textContent = '';

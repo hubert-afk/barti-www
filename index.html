@@ -28,26 +28,30 @@
     </div>
 
     <header class="top-nav">
-        <a href="#top" class="logo anim-element" aria-label="Bartiste home">
-            <img src="assets/logo/logo_bartiste.png" alt="Bartiste Logo" class="brand-logo">
-        </a>
-        
-        <nav class="nav-links anim-element" aria-label="Main navigation">
-            <a href="#portfolio" class="nav-link">Portfolio</a>
-            <a href="#about" class="nav-link">The Artist</a>
-            <a href="#newsletter" class="nav-link">Newsletter</a>
-        </nav>
-
-        <div class="nav-contact anim-element">
-            <a href="#contact" class="magnetic-btn outline-btn" data-strength="20" data-strength-text="10">
-                <span class="btn-text">Contact</span>
+        <div class="section-inner nav-inner">
+            <a href="#top" class="logo anim-element" aria-label="Bartiste home">
+                <img src="assets/logo/logo_bartiste.png" alt="Bartiste Logo" class="brand-logo">
             </a>
+
+            <nav class="nav-links anim-element" aria-label="Main navigation">
+                <a href="#portfolio" class="nav-link">Gallery</a>
+                <a href="#about" class="nav-link">The Artist</a>
+                <a href="#newsletter" class="nav-link">Newsletter</a>
+            </nav>
+
+            <div class="nav-contact anim-element">
+                <a href="#contact" class="magnetic-btn outline-btn" data-strength="20" data-strength-text="10">
+                    <span class="btn-text">Contact</span>
+                </a>
+            </div>
         </div>
     </header>
 
+    <a class="scroll-indicator" id="scroll-indicator" href="#about" aria-label="Scroll to The Artist"></a>
+
     <main id="top">
         <section class="hero" aria-labelledby="hero-title">
-            <div class="hero-content">
+            <div class="section-inner hero-content">
                 <p class="subheadline anim-element"><span>BARTOSZ “BARTISTE” PIERSIAK</span></p>
                 <h1 class="main-headline anim-element" id="hero-title">
                     <span class="line"><span class="word">MOTOGP.</span></span>
@@ -69,12 +73,6 @@
                 </div>
             </div>
 
-            <div class="scroll-indicator anim-element">
-                <span class="scroll-text">SCROLL</span>
-                <div class="scroll-line">
-                    <div class="scroll-dot"></div>
-                </div>
-            </div>
         </section>
 
         <section class="about-section page-section" id="about" aria-labelledby="about-title">
@@ -91,15 +89,15 @@
         <section class="newsletter-section page-section" id="newsletter" aria-labelledby="newsletter-title">
             <div class="section-inner newsletter-layout">
                 <img class="newsletter-image" src="assets/portfolio/marc-marquez-repsol.webp" alt="Marc Marquez oil painting by Bartiste" loading="lazy" decoding="async">
-                <div class="section-copy">
+                <div class="section-copy newsletter-copy">
                     <h2 class="section-title" id="newsletter-title">Join the Pitlane</h2>
-                    <p>Get early access to original paintings, limited edition prints and collector-only releases.</p>
+                    <p>Get early access to new paintings, limited edition prints and collector releases.</p>
                     <form class="newsletter-form" id="newsletter-form">
-                        <div class="newsletter-field">
+                        <div class="form-field">
                             <label for="newsletter-email">Email address</label>
                             <input type="email" id="newsletter-email" name="email" autocomplete="email" required>
                         </div>
-                        <button class="magnetic-btn primary-btn" type="submit" disabled>
+                        <button class="magnetic-btn primary-btn form-submit" type="submit" disabled>
                             <span class="btn-text">Subscribe</span>
                         </button>
                         <p class="newsletter-status" id="newsletter-status" role="status"></p>
@@ -111,7 +109,7 @@
         <section class="portfolio-section page-section" id="portfolio" aria-labelledby="portfolio-title">
             <div class="section-inner portfolio-content">
                 <div class="portfolio-header">
-                    <h2 class="portfolio-heading" id="portfolio-title">Selected works</h2>
+                    <h2 class="portfolio-heading" id="portfolio-title">Gallery</h2>
                 </div>
 
                 <div class="portfolio-stage" tabindex="-1" role="group" aria-label="Selected artwork">
@@ -169,20 +167,20 @@
                     </address>
                 </div>
                 <form class="contact-form" id="contact-form" aria-labelledby="contact-title" hidden>
-                    <div class="contact-field">
+                    <div class="form-field">
                         <label for="contact-name">Name</label>
                         <input type="text" name="name" id="contact-name" autocomplete="name" required>
                     </div>
-                    <div class="contact-field">
+                    <div class="form-field">
                         <label for="contact-email">Email</label>
                         <input type="email" name="email" id="contact-email" autocomplete="email" required>
                     </div>
-                    <div class="contact-field contact-message">
+                    <div class="form-field contact-message">
                         <label for="contact-message">Message</label>
                         <textarea name="message" id="contact-message" rows="5" required></textarea>
                     </div>
                     <div class="contact-form-action">
-                        <button type="submit" class="magnetic-btn primary-btn" aria-describedby="contact-help">
+                        <button type="submit" class="magnetic-btn primary-btn form-submit" aria-describedby="contact-help">
                             <span class="btn-text">Open email app</span>
                         </button>
                         <p class="support-text" id="contact-help">Review and send from your email app.</p>
@@ -192,7 +190,7 @@
         </section>
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer" id="footer">
         <div class="section-inner footer-layout">
             <a href="#top" class="footer-brand" aria-label="Bartiste home">
                 <img src="assets/logo/logo_bartiste.png" alt="Bartiste" loading="lazy" decoding="async">

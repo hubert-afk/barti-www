@@ -32,10 +32,10 @@
     }
     </script>
     <link rel="preload" href="assets/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=2">
+    <link rel="stylesheet" href="styles.css?v=3">
     <link rel="preload" href="assets/video1-poster.webp" as="image" fetchpriority="high">
     <script defer src="portfolio-data.js"></script>
-    <script defer src="script.js?v=2"></script>
+    <script defer src="script.js?v=3"></script>
 </head>
 <body>
     <div class="loader" aria-hidden="true">
@@ -120,18 +120,17 @@
                 <div class="section-copy newsletter-copy">
                     <h2 class="section-title" id="newsletter-title">Join the Pitlane</h2>
                     <p>Get early access to new paintings, limited edition prints and collector releases.</p>
-                    <div class="signup-choice" id="signup-choice">
-                        <button class="magnetic-btn primary-btn" type="button" id="allow-signup" aria-controls="newsletter-form" aria-describedby="signup-info">
-                            <span class="btn-text">Open signup form</span>
-                        </button>
-                        <p class="privacy-note" id="signup-info">Opening the form allows Google reCAPTCHA cookies to block spam. <a href="privacy.html#cookies">Details</a></p>
+                    <div class="newsletter-form" id="newsletter-form">
+                        <form id="signup-start" aria-labelledby="newsletter-title" method="post">
+                            <input id="signup-email" type="email" placeholder="Email address" aria-label="Email address" autocomplete="email" maxlength="254" required>
+                            <button type="submit" class="magnetic-btn primary-btn" aria-describedby="signup-info" disabled><span class="btn-text">Subscribe</span></button>
+                        </form>
+                        <div id="signup-provider" hidden></div>
+                        <p id="newsletter-status" role="status" aria-live="polite" hidden></p>
+                        <p class="privacy-note" id="signup-info">Unsubscribe anytime. <a href="terms.html#newsletter">Terms</a> · <a href="privacy.html#newsletter">Privacy</a></p>
+                        <p class="privacy-note" id="signup-protection">Google reCAPTCHA <a href="privacy.html#cookies">cookies</a> · <a href="https://policies.google.com/privacy">Privacy</a> · <a href="https://policies.google.com/terms">Terms</a></p>
+                        <noscript><p class="support-text">Enable JavaScript to subscribe or <a href="mailto:hello@bartisteart.com">contact Bartiste</a>.</p></noscript>
                     </div>
-                    <div class="newsletter-form" id="newsletter-form" hidden>
-                        <p class="privacy-note">Subscribe to art updates and offers from Bartosz Piersiak. Unsubscribe anytime. <a href="terms.html#newsletter">Terms</a> · <a href="privacy.html#newsletter">Privacy</a></p>
-                        <p id="newsletter-status" role="status" hidden></p>
-                        <p class="support-text" role="status">If the signup form doesn't load, <a href="mailto:hello@bartisteart.com?subject=Pitlane%20newsletter">contact Bartiste</a>.</p>
-                    </div>
-                    <button type="button" class="text-action" id="disable-signup" hidden>Withdraw cookie consent &amp; reload</button>
                 </div>
             </div>
         </section>

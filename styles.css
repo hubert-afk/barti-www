@@ -685,7 +685,6 @@ html {
     object-fit: cover;
 }
 
-.signup-choice,
 .newsletter-form {
     max-width: 32rem;
     margin-top: clamp(1.7rem, 3.5vw, 2.6rem);
@@ -699,31 +698,44 @@ html {
     line-height: 1.55;
 }
 
-.newsletter-form .privacy-note { margin-bottom: 1rem; }
-#signup-info {
-    margin-top: .8rem;
+.newsletter-form .privacy-note {
     color: #b7b7bf;
-    font-size: .875rem;
+    font-size: .825rem;
     text-wrap: pretty;
 }
-.text-action {
-    font: 500 var(--text-sm) var(--font-primary);
-    cursor: pointer;
-    color: white;
-    min-height: 2.75rem;
-    background: transparent;
-    border: 0;
+#signup-info { margin-top: .85rem; }
+#signup-start {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(.6rem, 2vw, 1.25rem);
 }
-.privacy-note a, .text-action, .policy a, .support-text a {
+#signup-start input {
+    width: 100%;
+    min-width: 0;
+    font-family: inherit;
+    padding: .5rem .1rem;
+    color-scheme: dark;
+}
+#signup-start button {
+    min-height: 46px;
+    padding: .75rem clamp(1rem, 2vw, 1.65rem);
+    letter-spacing: .08em;
+}
+#signup-start button:disabled {
+    cursor: progress;
+    opacity: .8;
+}
+@media (max-width: 350px) {
+    #signup-start { grid-template-columns: 1fr; }
+}
+.privacy-note a, .policy a, .support-text a {
     color: white;
     text-decoration: underline;
     text-decoration-color: #ef7059;
     text-underline-offset: .22em;
 }
 
-.newsletter-form .inline-container ~ .support-text {
-    display: none;
-}
 
 #newsletter-form .inline-container,
 #newsletter-form .form-container,
@@ -764,6 +776,7 @@ html {
 }
 
 #newsletter-status {
+    margin-top: .75rem;
     padding: 0.75rem;
 }
 

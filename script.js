@@ -469,44 +469,78 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    const newsletter = document.getElementById('newsletter-form');
+    // Keep the address local until a valid submission. EmailOctopus handles
+    // the actual signup, including its own reCAPTCHA and confirmation email.
+    const signup = document.getElementById('signup-start');
+    const email = document.getElementById('signup-email');
+    const subscribe = signup.querySelector('button');
+    const provider = document.getElementById('signup-provider');
     const status = document.getElementById('newsletter-status');
-    const choice = document.getElementById('signup-choice');
-    const allow = document.getElementById('allow-signup');
-    const disable = document.getElementById('disable-signup');
-    // Reload to unload the provider scripts as well as their frames.
-    disable.addEventListener('click', () => location.reload());
-    allow.addEventListener('click', () => {
-        choice.hidden = true;
-        newsletter.hidden = false;
-        disable.hidden = false;
-        if (location.protocol === 'file:') {
-            newsletter.innerHTML = '<a class="magnetic-btn primary-btn" href="http://127.0.0.1:8734/#newsletter">Open local signup preview</a>';
-            return;
-        }
+    subscribe.disabled = false;
+    let loadingSignup = false;
+    let signupTimeout;
+
+    function signupStatus(message) {
+        clearTimeout(signupTimeout);
+        status.textContent = message;
+        status.hidden = !message;
+    }
+
+    provider.addEventListener('submit', event => {
+        // Never allow a native navigation if the provider script fails.
+        event.preventDefault();
+        signupStatus('Checking your signup…');
+        signupTimeout = setTimeout(() => {
+            signupStatus('Complete the spam check or try again if you didn’t receive a confirmation.');
+        }, 30000);
+    }, true);
+
+    const messages = new MutationObserver(() => {
+        if (Array.from(provider.querySelectorAll('.emailoctopus-success-message, .emailoctopus-error-message'))
+            .some(message => message.textContent.trim())) signupStatus('');
+    });
+
+    signup.addEventListener('submit', event => {
+        event.preventDefault();
+        if (loadingSignup) return;
+        loadingSignup = true;
+        subscribe.disabled = true;
+        email.readOnly = true;
+        signupStatus('Loading spam protection…');
+
         const embed = document.createElement('script');
         embed.dataset.form = '8a45fb6c-f999-11f1-b9b3-356bf8951f6c';
         embed.src = 'https://eocampaign1.com/form/' + embed.dataset.form + '.js';
-        newsletter.insertBefore(embed, status);
-        let timeout;
-        const observer = new MutationObserver(() => {
-            const messages = newsletter.querySelectorAll('.emailoctopus-success-message, .emailoctopus-error-message');
-            if (Array.from(messages).some(message => message.textContent.trim())) {
-                clearTimeout(timeout);
-                status.hidden = true;
-                observer.disconnect();
-            }
+
+        // The provider injects the form and registers the widget asynchronously.
+        const ready = new MutationObserver(() => {
+            const form = provider.querySelector('form[data-recaptcha-widget-id]');
+            const field = form?.querySelector('input[type=email]');
+            if (!field) return;
+            ready.disconnect();
+            signupStatus('');
+            field.value = email.value.trim();
+            field.setAttribute('aria-label', 'Email address');
+            signup.hidden = true;
+            provider.hidden = false;
+            messages.observe(provider, { childList: true, subtree: true, characterData: true });
+            form.requestSubmit();
         });
-        newsletter.addEventListener('submit', () => {
-            clearTimeout(timeout);
-            status.textContent = 'Checking your signup…';
-            status.hidden = false;
-            observer.observe(newsletter, { childList: true, subtree: true, characterData: true });
-            timeout = setTimeout(() => {
-                status.textContent = 'Signup not confirmed. Check your inbox or reload the page and try again.';
-            }, 15000);
-        }, true);
-    }, { once: true });
+
+        function failed() {
+            if (signup.hidden) return;
+            ready.disconnect();
+            signupStatus('Could not load spam protection. Reload this page or email hello@bartisteart.com.');
+            email.readOnly = false;
+            subscribe.disabled = false;
+            loadingSignup = false;
+            provider.replaceChildren();
+        }
+        ready.observe(provider, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-recaptcha-widget-id'] });
+        embed.onerror = failed;
+        signupTimeout = setTimeout(failed, 18000);
+        provider.append(embed);
+    });
 
     const contactForm = document.getElementById('contact-form');
     const sendButton = contactForm.querySelector('button[type="submit"]');

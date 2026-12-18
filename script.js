@@ -2,10 +2,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const loader = document.querySelector('.loader');
     const heroVideo = document.querySelector('#hero-gallery video');
+    const motionControl = document.getElementById('motion-control');
+    const reelControl = document.getElementById('reel-control');
+    let motionPaused = Boolean(navigator.connection?.saveData);
 
     function respectMotionPreference() {
-        heroVideo.autoplay = !reducedMotion.matches;
-        if (reducedMotion.matches) {
+        const paused = reducedMotion.matches || motionPaused;
+        motionControl.hidden = reducedMotion.matches;
+        motionControl.textContent = paused ? 'Play motion' : 'Pause motion';
+        reelControl.textContent = paused ? 'Play' : 'Pause';
+        reelControl.setAttribute('aria-label', paused ? 'Play gallery and video' : 'Pause gallery and video');
+        heroVideo.autoplay = !paused;
+        if (paused) {
             heroVideo.pause();
             loader.classList.add('loaded');
             document.body.classList.add('anim-entered');
@@ -14,6 +22,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    for (const control of [motionControl, reelControl]) {
+        control.addEventListener('click', () => {
+            motionPaused = !motionPaused;
+            respectMotionPreference();
+        });
+    }
     respectMotionPreference();
     reducedMotion.addEventListener('change', respectMotionPreference);
 
@@ -413,7 +427,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             function syncMotion() {
                 const trackWidth = track.getBoundingClientRect().width;
-                const shouldMove = !reducedMotion.matches && trackWidth > reel.clientWidth && typeof belt.animate === 'function';
+                reelControl.hidden = reducedMotion.matches || trackWidth <= reel.clientWidth || typeof belt.animate !== 'function';
+                const shouldMove = !motionPaused && !reelControl.hidden;
                 if (shouldMove && reelAnimation && animatedWidth === trackWidth) return;
                 finishDrag();
                 reel.classList.toggle('is-moving', shouldMove);
@@ -442,6 +457,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             reducedMotion.addEventListener('change', syncMotion);
+            motionControl.addEventListener('click', syncMotion);
+            reelControl.addEventListener('click', syncMotion);
             if ('ResizeObserver' in window) {
                 const observer = new ResizeObserver(syncMotion);
                 observer.observe(reel);

@@ -3,8 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Original motorsport paintings, drawings and limited edition prints by Bartosz ‘Bartiste’ Piersiak.">
-    <title>Bartiste | Motorsport Art by Bartosz Piersiak</title>
+    <meta name="description" content="Explore MotoGP, Formula 1 and Superbike art by Bartosz Piersiak. Browse original paintings, drawings and limited edition prints or request a commission.">
+    <title>Bartiste | MotoGP &amp; F1 Art by Bartosz Piersiak</title>
+    <link rel="canonical" href="https://bartisteart.com/">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Bartiste">
+    <meta property="og:url" content="https://bartisteart.com/">
+    <meta property="og:title" content="Bartiste | Motorsport Art by Bartosz Piersiak">
+    <meta property="og:description" content="Explore the gallery of original MotoGP and F1 paintings, drawings and limited edition prints.">
+    <meta property="og:image" content="https://bartisteart.com/assets/bartiste-social.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Bartiste motorsport art featuring a painting of Marc Márquez">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "@id": "https://bartisteart.com/#artist",
+        "name": "Bartosz Piersiak",
+        "alternateName": "Bartiste",
+        "jobTitle": "Motorsport artist",
+        "url": "https://bartisteart.com/",
+        "image": "https://bartisteart.com/assets/bartiste-portrait.webp",
+        "sameAs": ["https://www.instagram.com/bartisteart/", "https://www.facebook.com/Bartisteart/", "https://www.tiktok.com/@bartisteart", "https://youtube.com/@bartiste", "https://www.etsy.com/shop/BartisteArts"]
+    }
+    </script>
     <link rel="preload" href="assets/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css">
     <link rel="preload" href="assets/video1-poster.webp" as="image" fetchpriority="high">
@@ -52,6 +78,7 @@
 
     <main id="top">
         <section class="hero" aria-labelledby="hero-title">
+            <button type="button" class="motion-control" id="motion-control" hidden>Pause motion</button>
             <div class="section-inner hero-content">
                 <p class="subheadline anim-element"><span>BARTOSZ “BARTISTE” PIERSIAK</span></p>
                 <h1 class="main-headline anim-element" id="hero-title">
@@ -105,7 +132,7 @@
                         <button type="button" class="text-action" id="review-signup">Review cookie choice</button>
                     </div>
                     <div class="newsletter-form" id="newsletter-form" hidden>
-                        <p class="privacy-note">By subscribing, you agree to receive emails from Bartosz Piersiak about new artwork and print releases via EmailOctopus. Confirm by email and unsubscribe at any time. <a href="privacy.html#newsletter">Privacy policy</a></p>
+                        <p class="privacy-note">By subscribing, you agree to receive emails from Bartosz Piersiak about new artwork and print releases via EmailOctopus. Confirm by email and unsubscribe at any time. <a href="terms.html#newsletter">Newsletter terms</a> · <a href="privacy.html#newsletter">Privacy policy</a></p>
                         <p id="newsletter-status" role="status" hidden></p>
                         <p class="support-text" role="status">If the signup form doesn't load, <a href="mailto:hello@bartisteart.com?subject=Pitlane%20newsletter">contact Bartiste</a>.</p>
                     </div>
@@ -138,6 +165,7 @@
                     </div>
                     <div class="portfolio-controls" hidden>
                         <span class="portfolio-count" id="artwork-count" aria-hidden="true"></span>
+                        <button id="reel-control" type="button" hidden>Pause</button>
                         <button class="slider-btn" type="button" id="artwork-previous" aria-label="Previous artwork">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
                         </button>
@@ -189,7 +217,7 @@
                         <label for="contact-message">Message</label>
                         <textarea name="message" id="contact-message" rows="5" required></textarea>
                     </div>
-                    <p class="privacy-note">Bartosz Piersiak uses your name, email and message to answer your enquiry via Web3Forms. This won’t sign you up for emails. <a href="privacy.html#contact">Privacy policy</a></p>
+                    <p class="privacy-note">Bartosz Piersiak uses your name, email and message to answer your enquiry via Web3Forms. This won’t sign you up for emails. <a href="terms.html">Terms</a> · <a href="privacy.html#contact">Privacy policy</a></p>
                     <div class="contact-form-action">
                         <button type="submit" class="magnetic-btn primary-btn form-submit" aria-describedby="contact-help">
                             <span class="btn-text">Send message</span>
@@ -213,6 +241,7 @@
                 <a href="https://youtube.com/@bartiste">YouTube</a>
                 <a href="https://www.etsy.com/shop/BartisteArts">Etsy shop</a>
                 <a href="privacy.html">Privacy &amp; cookies</a>
+                <a href="terms.html">Terms &amp; contact</a>
             </nav>
         </div>
     </footer>

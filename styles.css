@@ -910,6 +910,25 @@ html {
     }
 }
 
+.motion-control, #reel-control {
+    font: 500 .875rem var(--font-primary);
+    min-height: 44px;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    padding: .5rem .85rem;
+}
+.motion-control {
+    position: absolute;
+    top: 7rem;
+    right: var(--section-gutter);
+    background: #080808bf;
+    border: 1px solid #ffffff80;
+    border-radius: 2rem;
+    z-index: 1;
+}
+
 .portfolio-controls {
     display: flex;
     align-items: center;
@@ -1234,7 +1253,7 @@ html {
     }
 
     .hero {
-        padding: 8rem var(--section-gutter) clamp(2.5rem, 10svh, 5rem);
+        padding: 11rem var(--section-gutter) clamp(2.5rem, 10svh, 5rem);
     }
 
     .about-layout,
@@ -1306,3 +1325,14 @@ html {
         transition: none !important;
     }
 }
+
+/* Legal pages */
+html:has(.policy) { scroll-padding-top: 2rem; }
+.policy { width: min(45rem, 100% - 2.5rem); margin: auto; padding: 2rem 0 5rem; overflow-wrap: anywhere; }
+.policy nav { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+.policy header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.policy h1 { margin: 3rem 0 1rem; font-size: clamp(1.5rem,5vw,3rem); }
+.policy section { border-top: 1px solid #474344; margin-top: 2rem; padding-top: 1.5rem; }
+.policy h2 { font-size: 1.5rem; line-height: 1.25; font-weight: 500; }
+.policy p { font-size: 1.1rem; color: #dedade; margin: .85rem 0; }
+.policy footer { margin-top: 2.5rem; }

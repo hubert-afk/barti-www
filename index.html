@@ -6,8 +6,8 @@
     <meta name="description" content="Explore MotoGP, Formula 1 and Superbike art by Bartosz Piersiak. Browse original paintings, drawings and limited edition prints or request a commission.">
     <title>Bartiste | MotoGP &amp; F1 Art by Bartosz Piersiak</title>
     <link rel="canonical" href="https://bartisteart.com/">
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="assets/icon.png">
+    <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="assets/icon.png?v=2">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Bartiste">
     <meta property="og:url" content="https://bartisteart.com/">
@@ -32,10 +32,10 @@
     }
     </script>
     <link rel="preload" href="assets/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=2">
     <link rel="preload" href="assets/video1-poster.webp" as="image" fetchpriority="high">
     <script defer src="portfolio-data.js"></script>
-    <script defer src="script.js"></script>
+    <script defer src="script.js?v=2"></script>
 </head>
 <body>
     <div class="loader" aria-hidden="true">
@@ -121,18 +121,13 @@
                     <h2 class="section-title" id="newsletter-title">Join the Pitlane</h2>
                     <p>Get early access to new paintings, limited edition prints and collector releases.</p>
                     <div class="signup-choice" id="signup-choice">
-                        <p class="privacy-note">The EmailOctopus form uses Google reCAPTCHA to block spam. Allow it to use cookies and browser storage and send device data to Google for this visit. <a href="privacy.html#cookies">Privacy &amp; cookies</a></p>
-                        <div class="signup-actions">
-                            <button type="button" id="allow-signup" aria-controls="newsletter-form">Allow &amp; load form</button>
-                            <button type="button" id="skip-signup">Decline</button>
-                        </div>
-                    </div>
-                    <div id="signup-declined" hidden>
-                        <p class="privacy-note" role="status">The form is off. You can still <a href="mailto:hello@bartisteart.com?subject=Pitlane%20newsletter">contact Bartiste by email</a>.</p>
-                        <button type="button" class="text-action" id="review-signup">Review cookie choice</button>
+                        <button class="magnetic-btn primary-btn" type="button" id="allow-signup" aria-controls="newsletter-form" aria-describedby="signup-info">
+                            <span class="btn-text">Open signup form</span>
+                        </button>
+                        <p class="privacy-note" id="signup-info">Opening the form allows Google reCAPTCHA cookies to block spam. <a href="privacy.html#cookies">Details</a></p>
                     </div>
                     <div class="newsletter-form" id="newsletter-form" hidden>
-                        <p class="privacy-note">By subscribing, you agree to receive emails from Bartosz Piersiak about new artwork and print releases via EmailOctopus. Confirm by email and unsubscribe at any time. <a href="terms.html#newsletter">Newsletter terms</a> · <a href="privacy.html#newsletter">Privacy policy</a></p>
+                        <p class="privacy-note">Subscribe to art updates and offers from Bartosz Piersiak. Unsubscribe anytime. <a href="terms.html#newsletter">Terms</a> · <a href="privacy.html#newsletter">Privacy</a></p>
                         <p id="newsletter-status" role="status" hidden></p>
                         <p class="support-text" role="status">If the signup form doesn't load, <a href="mailto:hello@bartisteart.com?subject=Pitlane%20newsletter">contact Bartiste</a>.</p>
                     </div>

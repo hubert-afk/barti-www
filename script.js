@@ -472,20 +472,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const newsletter = document.getElementById('newsletter-form');
     const status = document.getElementById('newsletter-status');
     const choice = document.getElementById('signup-choice');
-    const declined = document.getElementById('signup-declined');
     const allow = document.getElementById('allow-signup');
-    const review = document.getElementById('review-signup');
     const disable = document.getElementById('disable-signup');
-    document.getElementById('skip-signup').addEventListener('click', () => {
-        choice.hidden = true;
-        declined.hidden = false;
-        review.focus();
-    });
-    review.addEventListener('click', () => {
-        declined.hidden = true;
-        choice.hidden = false;
-        allow.focus();
-    });
     // Reload to unload the provider scripts as well as their frames.
     disable.addEventListener('click', () => location.reload());
     allow.addEventListener('click', () => {

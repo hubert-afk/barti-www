@@ -686,7 +686,6 @@ html {
 }
 
 .signup-choice,
-#signup-declined,
 .newsletter-form {
     max-width: 32rem;
     margin-top: clamp(1.7rem, 3.5vw, 2.6rem);
@@ -701,8 +700,13 @@ html {
 }
 
 .newsletter-form .privacy-note { margin-bottom: 1rem; }
-.signup-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
-.signup-actions button, .text-action {
+#signup-info {
+    margin-top: .8rem;
+    color: #b7b7bf;
+    font-size: .875rem;
+    text-wrap: pretty;
+}
+.text-action {
     font: 500 var(--text-sm) var(--font-primary);
     cursor: pointer;
     color: white;
@@ -710,12 +714,6 @@ html {
     background: transparent;
     border: 0;
 }
-.signup-actions button {
-    padding: .6rem 1.2rem;
-    border: 1px solid #958b88;
-    border-radius: 2rem;
-}
-.signup-actions button:hover { background: #383334; }
 .privacy-note a, .text-action, .policy a, .support-text a {
     color: white;
     text-decoration: underline;

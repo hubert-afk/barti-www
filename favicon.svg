@@ -1,5 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#100e0e"/>
-  <path fill="#ff4221" d="M5 12h26l-3 8H5zM5 26h17l-3 8H5z"/>
-  <path fill="#fff" fill-rule="evenodd" d="M25 12h20c14 0 15 14 4 20 9 6 1 21-12 21H12zm8 9-2 7h9c5 0 7-7 2-7zm-5 15-3 8h11c6 0 8-8 2-8z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+  <rect width="500" height="500" rx="104" fill="#100e0e"/>
+  <!-- The initial from the Bartiste signature, with heavier strokes at tab size. -->
+  <path transform="translate(-99 -69) scale(1 1.24)" fill="white" fill-rule="evenodd"
+        stroke="white" stroke-width="8" stroke-linejoin="round"
+        d="M127 395 Q172 356 332 282 L373 227 L340 231
+           C324 233 322 219 334 214 Q343 209 402 191 L420 169
+           Q263 195 242 196 Q224 194 255 185 Q307 173 435 150
+           L445 140 Q459 131 452 149 Q530 139 554 139
+           C569 139 572 153 557 158 Q488 179 407 208
+           Q458 202 553 207 C568 207 571 222 556 227
+           Q439 260 337 300 L300 343 L314 309 Q172 380 127 395 Z
+           M413 192 L438 162 L526 155 Z
+           M357 273 L394 226 Q461 220 510 223 Z"/>
 </svg>

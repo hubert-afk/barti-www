@@ -452,25 +452,102 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    const newsletterForm = document.getElementById('newsletter-form');
-    const newsletterStatus = document.getElementById('newsletter-status');
-    newsletterForm.addEventListener('submit', event => {
-        event.preventDefault();
-        newsletterStatus.textContent = 'Newsletter sign-ups are currently closed.';
+    const newsletter = document.getElementById('newsletter-form');
+    const status = document.getElementById('newsletter-status');
+    const choice = document.getElementById('signup-choice');
+    const declined = document.getElementById('signup-declined');
+    const allow = document.getElementById('allow-signup');
+    const review = document.getElementById('review-signup');
+    const disable = document.getElementById('disable-signup');
+    document.getElementById('skip-signup').addEventListener('click', () => {
+        choice.hidden = true;
+        declined.hidden = false;
+        review.focus();
     });
-    newsletterForm.addEventListener('input', () => {
-        newsletterStatus.textContent = '';
+    review.addEventListener('click', () => {
+        declined.hidden = true;
+        choice.hidden = false;
+        allow.focus();
     });
-    newsletterForm.querySelector('button').disabled = false;
+    // Reload to unload the provider scripts as well as their frames.
+    disable.addEventListener('click', () => location.reload());
+    allow.addEventListener('click', () => {
+        choice.hidden = true;
+        newsletter.hidden = false;
+        disable.hidden = false;
+        if (location.protocol === 'file:') {
+            newsletter.innerHTML = '<a class="magnetic-btn primary-btn" href="http://127.0.0.1:8734/#newsletter">Open local signup preview</a>';
+            return;
+        }
+        const embed = document.createElement('script');
+        embed.dataset.form = '8a45fb6c-f999-11f1-b9b3-356bf8951f6c';
+        embed.src = 'https://eocampaign1.com/form/' + embed.dataset.form + '.js';
+        newsletter.insertBefore(embed, status);
+        let timeout;
+        const observer = new MutationObserver(() => {
+            const messages = newsletter.querySelectorAll('.emailoctopus-success-message, .emailoctopus-error-message');
+            if (Array.from(messages).some(message => message.textContent.trim())) {
+                clearTimeout(timeout);
+                status.hidden = true;
+                observer.disconnect();
+            }
+        });
+        newsletter.addEventListener('submit', () => {
+            clearTimeout(timeout);
+            status.textContent = 'Checking your signup…';
+            status.hidden = false;
+            observer.observe(newsletter, { childList: true, subtree: true, characterData: true });
+            timeout = setTimeout(() => {
+                status.textContent = 'Signup not confirmed. Check your inbox or reload the page and try again.';
+            }, 15000);
+        }, true);
+    }, { once: true });
 
     const contactForm = document.getElementById('contact-form');
-    const contactLink = document.querySelector('.contact-details a');
-    contactForm.addEventListener('submit', event => {
-        event.preventDefault();
-        const fields = new FormData(contactForm);
-        const message = String(fields.get('message')).replace(/\r?\n/g, '\r\n');
-        const body = `${message}\r\n\r\n${fields.get('name')}\r\nReply to: ${fields.get('email')}`;
-        window.location.href = `${contactLink.href}?subject=${encodeURIComponent('Bartiste artwork enquiry')}&body=${encodeURIComponent(body)}`;
+    const sendButton = contactForm.querySelector('button[type="submit"]');
+    const sendLabel = sendButton.querySelector('.btn-text');
+    const feedback = document.getElementById('contact-help');
+    contactForm.addEventListener('input', event => {
+        event.target.setCustomValidity('');
+        if (!sendButton.disabled) feedback.textContent = '';
     });
-    contactForm.hidden = false;
+    contactForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (sendButton.disabled || contactForm.elements.botcheck.checked) return;
+
+        for (const field of contactForm.querySelectorAll('[required]')) {
+            if (!field.value.trim()) {
+                field.setCustomValidity('Please fill in this field.');
+                field.reportValidity();
+                return;
+            }
+        }
+
+        const fields = new FormData(contactForm);
+        sendButton.disabled = true;
+        sendLabel.textContent = 'Sending…';
+        feedback.textContent = '';
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 20000);
+        try {
+            const response = await fetch(contactForm.action, {
+                method: 'POST',
+                body: fields,
+                headers: { Accept: 'application/json' },
+                signal: controller.signal
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error('Submission failed');
+            const changed = Array.from(contactForm.querySelectorAll('[required]'))
+                .some(field => field.value !== fields.get(field.name));
+            if (!changed) contactForm.reset();
+            feedback.textContent = 'Message sent. Thanks for getting in touch!';
+        } catch {
+            feedback.textContent = 'Delivery unconfirmed. Please try again or email hello@bartisteart.com.';
+        } finally {
+            clearTimeout(timer);
+            sendButton.disabled = false;
+            sendLabel.textContent = 'Send message';
+        }
+    });
 });

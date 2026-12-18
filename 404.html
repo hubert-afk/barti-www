@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>404 · Page not found | Bartiste</title>
+    <base href="/">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        main {
+            min-height: 100vh;
+            min-height: 100svh;
+            padding: 2rem var(--section-gutter) 4rem;
+            display: grid;
+            grid-template-rows: auto 1fr;
+            background: linear-gradient(90deg, #090809 3%, #090809e8 26%, #09080922 100%),
+                        url("assets/portfolio/marc-marquez-gresini.webp") center 35% / cover;
+        }
+        section { align-self: center; padding: 3rem 0; }
+        .number { font: 700 clamp(5rem,15vw,13rem)/1 Syncopate,sans-serif; letter-spacing: -.08em; color: #ff4929; }
+        h1 { font: 700 clamp(1.3rem,3vw,2.4rem)/1.2 Syncopate,sans-serif; text-transform: uppercase; }
+        p { margin: 1rem 0 2rem; font-size: var(--text-lg); max-width: 36ch; }
+        @media (max-width: 650px) {
+            main { background-image: linear-gradient(#09080966, #090809f5 75%), url("assets/portfolio/marc-marquez-gresini.webp"); }
+            section { align-self: end; padding-bottom: 0; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <a href="./" aria-label="Bartiste home"><img class="brand-logo" src="assets/logo/logo_bartiste.png" alt="Bartiste"></a>
+        <section>
+            <div class="number">404</div>
+            <h1>Page not found</h1>
+            <p>This page has moved or the link is incorrect.</p>
+            <a class="magnetic-btn primary-btn" href="./#portfolio"><span class="btn-text">Back to gallery</span></a>
+        </section>
+    </main>
+</body>
+</html>

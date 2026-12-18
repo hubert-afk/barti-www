@@ -1,3 +1,24 @@
+@font-face {
+    font-family: Outfit;
+    src: url("assets/fonts/outfit-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Syncopate;
+    src: url("assets/fonts/syncopate-latin-400-normal.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Syncopate;
+    src: url("assets/fonts/syncopate-latin-700-normal.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+}
+
 /* ==========================================================================
    CSS Variables & Tokens
    ========================================================================== */
@@ -664,40 +685,94 @@ html {
     object-fit: cover;
 }
 
+.signup-choice,
+#signup-declined,
 .newsletter-form {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 0 0.8rem;
     max-width: 32rem;
     margin-top: clamp(1.7rem, 3.5vw, 2.6rem);
 }
 
-.newsletter-status {
+.privacy-note {
     grid-column: 1 / -1;
-    color: #ebc7bd;
+    max-width: 62ch;
     font-size: var(--text-sm);
+    color: #c4c4ca;
+    line-height: 1.55;
 }
 
-.newsletter-status:not(:empty) {
-    margin-top: 0.65rem;
+.newsletter-form .privacy-note { margin-bottom: 1rem; }
+.signup-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.signup-actions button, .text-action {
+    font: 500 var(--text-sm) var(--font-primary);
+    cursor: pointer;
+    color: white;
+    min-height: 2.75rem;
+    background: transparent;
+    border: 0;
+}
+.signup-actions button {
+    padding: .6rem 1.2rem;
+    border: 1px solid #958b88;
+    border-radius: 2rem;
+}
+.signup-actions button:hover { background: #383334; }
+.privacy-note a, .text-action, .policy a, .support-text a {
+    color: white;
+    text-decoration: underline;
+    text-decoration-color: #ef7059;
+    text-underline-offset: .22em;
 }
 
-@media (max-width: 360px) {
-    .newsletter-form {
-        grid-template-columns: minmax(0, 1fr);
-        row-gap: 0.65rem;
-    }
-
-    .newsletter-form .form-submit {
-        justify-self: start;
-    }
-
-    .newsletter-status:not(:empty) {
-        margin-top: 0;
-    }
+.newsletter-form .inline-container ~ .support-text {
+    display: none;
 }
 
+#newsletter-form .inline-container,
+#newsletter-form .form-container,
+#newsletter-form .emailoctopus-form-wrapper {
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+#newsletter-form input[type="email"] {
+    min-height: 2.75rem;
+    font-size: 1rem;
+    color: white;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #817878;
+    border-radius: 0;
+}
+
+#newsletter-form input::placeholder {
+    color: #b7b7bf;
+}
+
+#newsletter-form input[type="submit"] {
+    background: var(--button-red) !important;
+    border-color: var(--button-red) !important;
+    color: white;
+    min-height: 2.75rem;
+    border-radius: 2rem;
+    cursor: pointer;
+}
+
+#newsletter-status,
+#newsletter-form .emailoctopus-success-message,
+#newsletter-form .emailoctopus-error-message {
+    color: white !important;
+    background: #262329;
+    line-height: 1.5;
+}
+
+#newsletter-status {
+    padding: 0.75rem;
+}
+
+#newsletter-form:has(#newsletter-status:not([hidden])) input[type="submit"]:disabled {
+    opacity: 0.7;
+    cursor: progress;
+}
 .support-text {
     margin-top: 0.65rem;
     color: #b7b7bf;

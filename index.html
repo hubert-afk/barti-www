@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Original motorsport paintings, drawings and limited edition prints by Bartosz ‘Bartiste’ Piersiak.">
     <title>Bartiste | Motorsport Art by Bartosz Piersiak</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="preload" href="assets/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css">
     <link rel="preload" href="assets/video1-poster.webp" as="image" fetchpriority="high">
     <script defer src="portfolio-data.js"></script>
@@ -95,16 +93,23 @@
                 <div class="section-copy newsletter-copy">
                     <h2 class="section-title" id="newsletter-title">Join the Pitlane</h2>
                     <p>Get early access to new paintings, limited edition prints and collector releases.</p>
-                    <form class="newsletter-form" id="newsletter-form">
-                        <div class="form-field">
-                            <label for="newsletter-email">Email address</label>
-                            <input type="email" id="newsletter-email" name="email" autocomplete="email" required>
+                    <div class="signup-choice" id="signup-choice">
+                        <p class="privacy-note">The EmailOctopus form uses Google reCAPTCHA to block spam. Allow it to use cookies and browser storage and send device data to Google for this visit. <a href="privacy.html#cookies">Privacy &amp; cookies</a></p>
+                        <div class="signup-actions">
+                            <button type="button" id="allow-signup" aria-controls="newsletter-form">Allow &amp; load form</button>
+                            <button type="button" id="skip-signup">Decline</button>
                         </div>
-                        <button class="magnetic-btn primary-btn form-submit" type="submit" disabled>
-                            <span class="btn-text">Subscribe</span>
-                        </button>
-                        <p class="newsletter-status" id="newsletter-status" role="status"></p>
-                    </form>
+                    </div>
+                    <div id="signup-declined" hidden>
+                        <p class="privacy-note" role="status">The form is off. You can still <a href="mailto:hello@bartisteart.com?subject=Pitlane%20newsletter">contact Bartiste by email</a>.</p>
+                        <button type="button" class="text-action" id="review-signup">Review cookie choice</button>
+                    </div>
+                    <div class="newsletter-form" id="newsletter-form" hidden>
+                        <p class="privacy-note">By subscribing, you agree to receive emails from Bartosz Piersiak about new artwork and print releases via EmailOctopus. Confirm by email and unsubscribe at any time. <a href="privacy.html#newsletter">Privacy policy</a></p>
+                        <p id="newsletter-status" role="status" hidden></p>
+                        <p class="support-text" role="status">If the signup form doesn't load, <a href="mailto:hello@bartisteart.com?subject=Pitlane%20newsletter">contact Bartiste</a>.</p>
+                    </div>
+                    <button type="button" class="text-action" id="disable-signup" hidden>Withdraw cookie consent &amp; reload</button>
                 </div>
             </div>
         </section>
@@ -165,11 +170,13 @@
                     <h2 class="section-title" id="contact-title">Contact</h2>
                     <p>Write to me about a commission, a collaboration or a work you’ve seen in the gallery. If you’d like a price for an original, include its title.</p>
                     <address class="contact-details">
-                        <a href="mailto:bartisteart@gmail.com">bartisteart@gmail.com</a>
-                        <span>Germany</span>
+                        <a href="mailto:hello@bartisteart.com">hello@bartisteart.com</a>
                     </address>
                 </div>
-                <form class="contact-form" id="contact-form" aria-labelledby="contact-title" hidden>
+                <form class="contact-form" id="contact-form" aria-labelledby="contact-title" action="https://api.web3forms.com/submit" method="post">
+                    <input type="hidden" name="access_key" value="84a65417-ef56-4954-8c30-120437d61439">
+                    <input type="hidden" name="subject" value="Nowe zapytanie ze strony bartisteart.com">
+                    <input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off">
                     <div class="form-field">
                         <label for="contact-name">Name</label>
                         <input type="text" name="name" id="contact-name" autocomplete="name" required>
@@ -182,11 +189,12 @@
                         <label for="contact-message">Message</label>
                         <textarea name="message" id="contact-message" rows="5" required></textarea>
                     </div>
+                    <p class="privacy-note">Bartosz Piersiak uses your name, email and message to answer your enquiry via Web3Forms. This won’t sign you up for emails. <a href="privacy.html#contact">Privacy policy</a></p>
                     <div class="contact-form-action">
                         <button type="submit" class="magnetic-btn primary-btn form-submit" aria-describedby="contact-help">
-                            <span class="btn-text">Open email app</span>
+                            <span class="btn-text">Send message</span>
                         </button>
-                        <p class="support-text" id="contact-help">Review and send from your email app.</p>
+                        <p class="support-text" id="contact-help" role="status" aria-live="polite"></p>
                     </div>
                 </form>
             </div>
@@ -204,6 +212,7 @@
                 <a href="https://www.tiktok.com/@bartisteart">TikTok</a>
                 <a href="https://youtube.com/@bartiste">YouTube</a>
                 <a href="https://www.etsy.com/shop/BartisteArts">Etsy shop</a>
+                <a href="privacy.html">Privacy &amp; cookies</a>
             </nav>
         </div>
     </footer>
